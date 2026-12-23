@@ -4,7 +4,7 @@
   "name": "桂林理工大学教务",
   "description": "桂林理工大学综合教务（优慕课）：统一身份认证自动登录，同步当前学期课表，查询全学期成绩与考试安排。默认按雁山校区作息显示，可在配置中改为屏风校区。",
   "version": "1.0.1",
-  "maintainer": "HaoZai000",
+  "maintainer": "ttt129",
   "category": "school",
   "fields": [
     {
