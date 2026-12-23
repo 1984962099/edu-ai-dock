@@ -814,6 +814,25 @@
         }
       ],
       "path": "packs/hbpu.json"
+    },
+    {
+      "id": "hnkjedu",
+      "name": "海南科技职业大学",
+      "description": "青果教务：在内嵌网页登录并导入 Cookie，按校历同步整学期课表，查询入学以来的主修成绩。",
+      "version": "1.0.0",
+      "maintainer": "hi-mitya",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        }
+      ],
+      "path": "packs/hnkjedu.json"
     }
   ]
 }
