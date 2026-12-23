@@ -3,7 +3,7 @@
   "id": "xhsysu",
   "name": "广州新华学院教务",
   "description": "广州新华学院正方 V9：在教务系统 https://jw.xhsysu.edu.cn/ 登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排。",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "maintainer": "Jordon114514",
   "category": "school",
   "fields": [
@@ -35,8 +35,7 @@
     "fallbackXqm": "''",
     "fallbackTerms": "let earlierTerms = filter(xqmOptions, fn(q) { trim(str(q)) != termNo }); let same = map(earlierTerms, fn(q) { {'fallbackXnm': year, 'fallbackXqm': trim(str(q))} }); let last = map(flatMap(earlierTerms, fn(q) { [trim(str(q))] }), fn(q) { {'fallbackXnm': str(int(year) - 1), 'fallbackXqm': q} }); let prior = map(flatMap(xnmOptions, fn(y) { len(trim(str(y))) > 0 && int(y) < int(year) ? [{'fallbackXnm': trim(str(y)), 'fallbackXqm': termNo}] : [] }), fn(x) { x }); flatMap([same, last, prior], fn(x) { x })",
     "semesterStarts": "let list = body; let hit = filter(list, fn(x) { str(pick(x, ['zs'])) == '1' }); let first = len(hit) > 0 ? hit[0] : (len(list) > 0 ? list[0] : toMap([])); let dateText = str(pick(first, ['rq'])); let dateMatch = regexFirst(dateText, '([0-9]{4}-[0-9]{2}-[0-9]{2})', 1); len(dateMatch) > 0 ? dateMatch : ''",
-    "weekCount": "len(body) > 0 ? len(body) : 20",
-    "slotsFromBody": "let slots = len(body) > 0 && str(pick(body[0], ['jcmc'])) != '' ? map(filter(body, fn(x) { int(pick(x, ['jcmc'])) >= 1 }), fn(x) { {'number': int(pick(x, ['jcmc'])), 'start': str(pick(x, ['qssj']))} }) : []; slots",
+    "slotsFromBody": "let valid = filter(body, fn(x) {\n  let n = trim(str(pick(x, ['jcmc'])));\n  let start = substring(trim(str(pick(x, ['qssj']))), 0, 5);\n  let end = substring(trim(str(pick(x, ['jssj']))), 0, 5);\n  regexFirst(n, '^[0-9]+$', 0) != '' && int(n) >= 1 && regexFirst(start, '^([01][0-9]|2[0-3]):[0-5][0-9]$', 0) != '' && regexFirst(end, '^([01][0-9]|2[0-3]):[0-5][0-9]$', 0) != '' && end > start\n});\nmap(valid, fn(x) {\n  {'number': int(trim(str(pick(x, ['jcmc'])))), 'start': substring(trim(str(pick(x, ['qssj']))), 0, 5), 'end': substring(trim(str(pick(x, ['jssj']))), 0, 5)}\n})",
     "pageSelectorsOk": "len(xnmOptions) > 0 && len(xqmOptions) > 0",
     "indexUrl": "jwBase + '/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'",
     "queryYear": "let s = trim(str(serverXnm)); len(s) > 0 ? s : selectedYear",
@@ -145,7 +144,7 @@
         ],
         [
           "weekCount",
-          "weekCount"
+          "len(body) > 0 ? len(body) : 20"
         ]
       ]
     },
@@ -230,14 +229,14 @@
       "maxSections": "len(timeSlotList) > 12 ? str(len(timeSlotList)) : '12'",
       "startDate": "len(trim(str(semesterStartDate))) > 0 ? trim(str(semesterStartDate)) : today()",
       "timeSlots": "timeSlotList",
-      "rows": "let list = body['kbList']; filter(list != null ? list : [], fn(r) { len(trim(str(pick(r, ['kcmc'])))) > 0 && int(pick(r, ['xqj'])) >= 1 && int(pick(r, ['xqj'])) <= 7 && len(trim(str(pick(r, ['jcs', 'jcor', 'jc'])))) > 0 && len(weekRanges(replace(replace(replace(str(pick(r, ['zcd'])), '第', ''), '（', '('), '）', ')'))) > 0 })",
+      "rows": "let list = body['kbList'];\nlet rows = list != null ? list : [];\nfilter(rows, fn(r) {\n  let name = trim(str(pick(r, ['kcmc'])));\n  let day = trim(str(pick(r, ['xqj'])));\n  let jcs = trim(str(pick(r, ['jcs', 'jcor', 'jc'])));\n  name != '' && regexFirst(day, '^[1-7]$', 0) != '' && jcs != '' && len(weekRanges(replace(replace(replace(str(pick(r, ['zcd'])), '第', ''), '（', '('), '）', ')'))) > 0\n})",
       "row": {
         "name": "trim(str(pick(row, ['kcmc'])))",
         "code": "trim(str(pick(row, ['kch', 'kch_id'])))",
         "group": "trim(str(pick(row, ['jxb_id', 'jxbmc'])))",
         "teacher": "trim(str(pick(row, ['xm', 'jsxm'])))",
         "room": "trim(str(pick(row, ['cdmc'])))",
-        "sections": "sections(replace(str(pick(row, ['jcs', 'jcor', 'jc'])), '节', ''), '')",
+        "sections": "sections(replace(replace(str(pick(row, ['jcs', 'jcor', 'jc'])), '第', ''), '节', ''), '')",
         "note": "trim(str(pick(row, ['kcbj'])))",
         "day": "int(pick(row, ['xqj']))",
         "weeks": "weekRanges(replace(replace(replace(str(pick(row, ['zcd'])), '第', ''), '（', '('), '）', ')'))"
@@ -402,6 +401,5 @@
         "maxPages": 5
       }
     }
-  ],
-  "sessionExpired": "httpStatus == 901 || httpStatus == 401 || contains(str(finalUrl), 'login_slogin') || contains(str(finalUrl), 'lyuapServer/login')"
+  ]
 }
