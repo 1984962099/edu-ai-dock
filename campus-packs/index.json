@@ -800,6 +800,29 @@
         }
       ],
       "path": "packs/hbpu.json"
+    },
+    {
+      "id": "xhsysu",
+      "name": "广州新华学院教务",
+      "description": "广州新华学院正方 V9：从融合门户「教务系统」入口单点登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排。",
+      "version": "1.0.0",
+      "maintainer": "Jordon114514",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/xhsysu.json"
     }
   ]
 }
