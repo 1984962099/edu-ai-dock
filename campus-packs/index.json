@@ -763,7 +763,7 @@
       "id": "xisu",
       "name": "西安外国语大学",
       "description": "西安外国语大学教务系统（树维 EAMS）适配：内嵌浏览器完成统一身份认证跳转登录后导入 Cookie，同步整学期课表与考试安排。",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "maintainer": "dkgangge",
       "category": "school",
       "capabilities": [
