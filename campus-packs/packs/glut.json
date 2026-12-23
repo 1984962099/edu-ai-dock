@@ -120,7 +120,8 @@
           "headers": {
             "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
           },
-          "raw": true
+          "raw": true,
+          "manualRedirect": true
         },
         "check": "contains(finalUrl, '/academic/') && contains(body, 'id=\"app\"')",
         "error": "教务单点登录失败，请稍后重试"
