@@ -407,7 +407,7 @@
       "id": "gdou",
       "name": "广东海洋大学",
       "description": "通过请求同步课表、查询成绩和考试安排。",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "maintainer": "Mccurtain",
       "category": "school",
       "capabilities": [
