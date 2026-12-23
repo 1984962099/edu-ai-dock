@@ -888,6 +888,29 @@
         }
       ],
       "path": "packs/xhsysu.json"
+    },
+    {
+      "id": "swjtu_yhxt",
+      "name": "西南交通大学扬华学堂",
+      "description": "支持课表、成绩和考试安排查询。点「前往获取」登录，再点「导入」。",
+      "version": "1.2.0",
+      "maintainer": "boshihaer",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/swjtu_yhxt.json"
     }
   ]
 }
