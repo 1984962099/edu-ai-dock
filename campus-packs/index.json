@@ -919,6 +919,25 @@
         }
       ],
       "path": "packs/swjtu_yhxt.json"
+    },
+    {
+      "id": "tyut",
+      "name": "太原理工大学教学管理服务平台",
+      "description": "太原理工大学教学管理服务平台（UTSP）适配：学号密码经统一身份认证（CAS）自动登录，自动推断当前学年学期并同步整学期课表，查询考试安排。校外需先连接学校 VPN 或使用校园网。",
+      "version": "1.0.0",
+      "maintainer": "Hoshino-tyut",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/tyut.json"
     }
   ]
 }
