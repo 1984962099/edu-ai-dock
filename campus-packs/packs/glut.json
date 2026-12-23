@@ -3,7 +3,7 @@
   "id": "glut",
   "name": "桂林理工大学教务",
   "description": "桂林理工大学综合教务（优慕课）：统一身份认证自动登录，同步当前学期课表，查询全学期成绩与考试安排。默认按雁山校区作息显示，可在配置中改为屏风校区。",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "maintainer": "HaoZai000",
   "category": "school",
   "fields": [
@@ -83,7 +83,7 @@
             ],
             [
               "password",
-              "trim(password)"
+              "password"
             ],
             [
               "reamId",
@@ -91,8 +91,8 @@
             ]
           ]
         },
-        "check": "str(body['code']) == '100000001'",
-        "message": "str(body['code']) == '100000011' ? '用户名或密码错误，请检查统一身份认证密码' : (str(body['code']) == '100000008' ? '该账号启用了双因素认证，暂不支持自动登录' : '')",
+        "check": "contains(str(body), '100000001')",
+        "message": "contains(str(body), '100000011') ? '用户名或密码错误，请检查统一身份认证密码' : (contains(str(body), '100000008') ? '该账号启用了双因素认证，暂不支持自动登录' : '')",
         "error": "统一身份认证提交失败，请稍后重试"
       },
       {
@@ -123,13 +123,13 @@
           "raw": true,
           "manualRedirect": true
         },
-        "check": "contains(finalUrl, '/academic/') && contains(body, 'id=\"app\"')",
+        "check": "contains(finalUrl, '/academic/') && regexFirst(body, 'id\\s*=\\s*[\"\\']app[\"\\']', 0) != ''",
         "error": "教务单点登录失败，请稍后重试"
       }
     ],
-    "success": "contains(finalUrl, '/academic/') && contains(body, 'id=\"app\"')",
-    "message": "str(body['code']) == '100000011' ? '用户名或密码错误，请检查统一身份认证密码' : (str(body['code']) == '100000008' ? '该账号启用了双因素认证，暂不支持自动登录' : '')",
-    "stop": "has(['100000011', '100000008'], str(body['code']))",
+    "success": "contains(finalUrl, '/academic/') && regexFirst(body, 'id\\s*=\\s*[\"\\']app[\"\\']', 0) != ''",
+    "message": "contains(str(body), '100000011') ? '用户名或密码错误，请检查统一身份认证密码' : (contains(str(body), '100000008') ? '该账号启用了双因素认证，暂不支持自动登录' : '')",
+    "stop": "contains(str(body), '100000011') || contains(str(body), '100000008')",
     "error": "登录失败：请检查学号与统一身份认证密码，或稍后重试"
   },
   "prepare": [
@@ -199,7 +199,8 @@
         "note": "''",
         "day": "int(row['day'])",
         "weeks": "row['weeks']"
-      }
+      },
+      "mergeAdjacent": true
     },
     {
       "id": "grades",
