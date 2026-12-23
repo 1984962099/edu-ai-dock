@@ -782,7 +782,7 @@
       "id": "hbpu",
       "name": "湖北理工学院教务",
       "description": "湖北理工学院正方 V9 教务系统：学号密码自动登录，自动推断当前学年学期并按校历与节次作息同步整学期课表，支持全学期成绩与考试安排查询。",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "maintainer": "Cralemon",
       "category": "school",
       "capabilities": [
