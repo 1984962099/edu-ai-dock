@@ -2,29 +2,29 @@
   "protocol_version": 2,
   "id": "xhsysu",
   "name": "广州新华学院教务",
-  "description": "广州新华学院正方 V9：从融合门户「教务系统」入口单点登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排。",
-  "version": "1.0.0",
+  "description": "广州新华学院正方 V9：在教务系统 https://jw.xhsysu.edu.cn/ 登录后导入教务 Cookie，自动读取学期、校历与作息，同步课表并查询成绩、考试安排。",
+  "version": "1.0.1",
   "maintainer": "Jordon114514",
   "category": "school",
   "fields": [
     {
       "key": "cookie",
-      "label": "教务 Cookie（点「前往获取」从融合门户登录后导入）",
+      "label": "教务 Cookie（点「前往获取」，登录教务系统后导入）",
       "kind": "secret",
       "required": true,
       "group": "账号配置"
     },
     {
       "key": "baseUrl",
-      "label": "融合门户入口（保持默认即可）",
+      "label": "教务登录地址（保持默认即可）",
       "kind": "url",
       "required": true,
-      "default": "https://xhcas.xhsysu.edu.cn/",
+      "default": "https://jw.xhsysu.edu.cn/",
       "group": "教务设置"
     }
   ],
   "defs": {
-    "jwBase": "'https://jw.xhsysu.edu.cn'",
+    "jwBase": "regexReplace(trim(baseUrl), '/+$', '')",
     "year": "let y = substring(today(), 0, 4); let m = int(substring(today(), 5, 7)); m >= 8 ? y : str(int(y) - 1)",
     "termNo": "let m = int(substring(today(), 5, 7)); m >= 8 ? '3' : '12'",
     "selectedYear": "let pickYear = trim(str(fallbackXnm)); len(pickYear) > 0 ? pickYear : year",
@@ -56,7 +56,7 @@
       },
       "check": "contains(body, 'xskbcx_cxXskbcxIndex') && regexFirst(body, '<select[^>]*id\\\\s*=\\\\s*[\\\"\\']xnm[\\\"\\'][^>]*>', 0) != '' && regexFirst(body, '<select[^>]*id\\\\s*=\\\\s*[\\\"\\']xqm[\\\"\\'][^>]*>', 0) != ''",
       "error": "教务课表页面未能加载",
-      "message": "contains(body, 'lyuapServer/login') || contains(body, '统一身份认证') ? '教务登录已失效：请在融合门户重新打开教务系统后再试' : ''",
+      "message": "contains(body, 'lyuapServer/login') || contains(body, '统一身份认证') ? '教务登录已失效：请重新登录教务系统后再试' : ''",
       "outputs": [
         [
           "xnmOptions",
@@ -103,7 +103,7 @@
       },
       "check": "body != null && str(body['xsxx']) != '' && body['kbList'] != null",
       "error": "当前学期课表请求失败：请检查教务登录状态或稍后重试",
-      "message": "contains(str(pick(body, ['msg', 'message'])), '登录') ? '教务登录已失效，请在融合门户重新打开教务系统后再试' : ''",
+      "message": "contains(str(pick(body, ['msg', 'message'])), '登录') ? '教务登录已失效，请重新登录教务系统后再试' : ''",
       "outputs": [
         [
           "serverXnm",
