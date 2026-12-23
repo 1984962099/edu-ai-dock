@@ -800,6 +800,29 @@
         }
       ],
       "path": "packs/hbpu.json"
+    },
+    {
+      "id": "tjzhic",
+      "name": "天津理工大学中环信息学院",
+      "description": "在教务网页登录并导入 Cookie 后，可同步学期课表、查询成绩和考试安排。",
+      "version": "1.0.0",
+      "maintainer": "huoxk",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/tjzhic.json"
     }
   ]
 }
