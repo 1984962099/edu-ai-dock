@@ -3,7 +3,7 @@
   "id": "tyut",
   "name": "太原理工大学教学管理服务平台",
   "description": "太原理工大学教学管理服务平台（UTSP）适配：学号密码经统一身份认证（CAS）自动登录，自动推断当前学年学期并同步整学期课表（空课表按候选学期回退），查询考试安排。校外需先连接学校 VPN 或使用校园网。",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "maintainer": "Hoshino-tyut",
   "category": "school",
   "fields": [
@@ -51,7 +51,7 @@
     "termId": "inferredTermId",
     "fallbackTerms": "let y = academicYear; let s = termSeason; let t = fn(a, b) { str(a) + '-' + str(a + 1) + '-' + str(b) + '-1' }; s == 1 ? [{'termId': t(y - 1, 2)}, {'termId': t(y, 2)}, {'termId': t(y - 1, 1)}] : [{'termId': t(y, 1)}, {'termId': t(y + 1, 1)}, {'termId': t(y - 1, 2)}, {'termId': t(y - 1, 1)}]",
     "numOrZero": "fn(v) { let t = trim(str(v)); let p = indexOf(t, '.'); let u = p >= 0 ? substring(t, 0, p) : t; len(regexFirst(u, '^[0-9]+$', 0)) > 0 ? int(u) : 0 }",
-    "validRows": "let rs = body['rows']; rs == null ? [] : filter(rs, fn(r) { r != null && len(trim(str(r['Kcm']))) > 0 && numOrZero(r['Skxq']) > 0 && numOrZero(r['Skjc']) > 0 })",
+    "validRows": "let rs = body['rows']; rs == null ? [] : filter(rs, fn(r) { r != null && len(trim(str(r['Kcm']))) > 0 && numOrZero(r['Skxq']) >= 1 && numOrZero(r['Skxq']) <= 7 && numOrZero(r['Skjc']) > 0 && numOrZero(r['Cxjc']) > 0 && numOrZero(r['Skjc']) + numOrZero(r['Cxjc']) - 1 <= 11 })",
     "totalWeeks": "let w = flatMap(validRows, fn(r) { weekRanges(str(r['Zcsm'])) }); let n = len(filter(range(1, 31), fn(k) { len(filter(w, fn(x) { x >= k })) > 0 })); n > 0 ? n : 20"
   },
   "login": {
@@ -125,15 +125,15 @@
           "body": [
             [
               "rsa",
-              "strEnc(trim(username) + trim(password) + casLt)"
+              "strEnc(username + password + casLt)"
             ],
             [
               "ul",
-              "str(len(trim(username)))"
+              "str(len(username))"
             ],
             [
               "pl",
-              "str(len(trim(password)))"
+              "str(len(password))"
             ],
             [
               "lt",
@@ -319,7 +319,7 @@
       },
       "pagination": {
         "size": 100,
-        "total": "int(body['total'])",
+        "total": "let t = pick(body, ['total']); len(regexFirst(trim(t), '^[0-9]+$', 0)) > 0 ? int(trim(t)) : 0",
         "maxPages": 5
       },
       "rows": "body['rows']",
@@ -358,7 +358,7 @@
           "expr": "str(row['Zxjxjhm1'])"
         }
       ],
-      "check": "contains(str(body), 'rows')",
+      "check": "body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' && body['rows'] != null && pick(body, ['total']) != ''",
       "error": "考试安排查询失败：登录状态可能已失效，请稍后重试"
     }
   ]

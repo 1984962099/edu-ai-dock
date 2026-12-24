@@ -3,8 +3,8 @@
   "id": "lyu_webvpn",
   "name": "临沂大学教务（新版 WebVPN）",
   "description": "临沂大学新版 WebVPN 的 Cookie 模式功能包：先在浏览器通过师生登录和教务统一身份认证，再导入会话 Cookie；支持当前学期课表、成绩查询与当前学期考试安排。",
-  "version": "1.0.1",
-  "maintainer": "NexioSchedule",
+  "version": "1.0.2",
+  "maintainer": "ErikChina",
   "category": "school",
   "fields": [
     {
@@ -32,7 +32,8 @@
     "termName": "xnmValue + '-' + xqmValue",
     "jwBase": "let u = trim(baseUrl); let i = indexOf(u, '/jwglxt'); i > 0 ? substring(u, 0, i + 7) : regexReplace(u, '/+$', '') + '/jwglxt'",
     "selectOptions": "fn(html, id) { let block = regexFirst(html, \"<select[^>]*id\\\\s*=\\\\s*[\\\"']\" + id + \"[\\\"'][\\\\s\\\\S]*?</select>\", 0); filter(map(regexAll(block, \"<option[^>]*value\\\\s*=\\\\s*[\\\"']?([^\\\"'>\\\\s]*)[\\\"']?\", 1), fn(v) { trim(v) }), fn(v) { len(v) > 0 }) }",
-    "fallbackTerms": "flatMap(xqmOptions, fn(q) { trim(str(q)) == xqmValue ? [] : [{'xnmValue': year, 'xqmValue': trim(str(q))}] })"
+    "fallbackTerms": "flatMap(xqmOptions, fn(q) { trim(str(q)) == xqmValue ? [] : [{'xnmValue': year, 'xqmValue': trim(str(q))}] })",
+    "numOrZero": "fn(v) { let t = trim(str(v)); let p = indexOf(t, '.'); let u = p >= 0 ? substring(t, 0, p) : t; len(regexFirst(u, '^[0-9]+$', 0)) > 0 ? int(u) : 0 }"
   },
   "prepare": [
     {
@@ -132,16 +133,16 @@
       "term": "termName",
       "maxSections": "10",
       "startDate": "trim(str(semesterStartDate))",
-      "rows": "let list = body['kbList']; filter(len(list) > 0 ? list : [], fn(r) { len(trim(str(r['kcmc']))) > 0 && len(trim(str(r['xm']))) > 0 && len(trim(str(r['cdmc']))) > 0 && len(trim(str(r['xqj']))) > 0 && len(trim(str(r['jcs']))) > 0 && len(trim(str(r['zcd']))) > 0 })",
+      "rows": "let list = body['kbList']; filter(len(list) > 0 ? list : [], fn(r) { len(trim(str(r['kcmc']))) > 0 && len(trim(str(pick(r, ['xm', 'jsxm'])))) > 0 && len(trim(str(r['cdmc']))) > 0 && numOrZero(r['xqj']) >= 1 && numOrZero(r['xqj']) <= 7 && len(trim(str(r['jcs']))) > 0 && len(trim(str(r['zcd']))) > 0 })",
       "row": {
         "name": "trim(str(pick(row, ['kcmc'])))",
         "code": "''",
         "group": "''",
         "teacher": "trim(str(pick(row, ['xm', 'jsxm'])))",
         "room": "trim(str(pick(row, ['cdmc'])))",
-        "sections": "sections(replace(str(pick(row, ['jcs'])), '节', ''), '')",
+        "sections": "sections(replace(replace(str(pick(row, ['jcs'])), '第', ''), '节', ''), '')",
         "note": "trim(str(pick(row, ['xqmc'])))",
-        "day": "int(pick(row, ['xqj']))",
+        "day": "numOrZero(row['xqj'])",
         "weeks": "weekRanges(pick(row, ['zcd']))"
       },
       "fallback": {
@@ -293,6 +294,11 @@
           "label": "座位号",
           "expr": "pick(row, ['zwh'])",
           "key": "seat"
+        },
+        {
+          "label": "备注",
+          "expr": "trim(str(pick(row, ['ksfs', 'ksfsmc', 'bz'])))",
+          "key": "note"
         }
       ],
       "pagination": {
