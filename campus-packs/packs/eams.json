@@ -2,7 +2,7 @@
   "protocol_version": 2,
   "id": "eams",
   "name": "树维教务（EAMS）",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "maintainer": "NexioSchedule",
   "category": "tool",
   "description": "树维 / 金智 EAMS 教务适配：登录教务网页后复制 Cookie 填入，可同步整学期课表。",
@@ -33,7 +33,7 @@
     {
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl) + '/courseTableForStd.action'",
+        "url": "eamsBase + '/courseTableForStd.action'",
         "headers": {
           "Cookie": "trim(cookie)"
         },
@@ -59,10 +59,10 @@
       "action": "同步课表",
       "request": {
         "method": "POST",
-        "url": "trim(baseUrl) + '/courseTableForStd!courseTable.action'",
+        "url": "eamsBase + '/courseTableForStd!courseTable.action'",
         "headers": {
           "Cookie": "trim(cookie)",
-          "Referer": "trim(baseUrl) + '/courseTableForStd.action'"
+          "Referer": "eamsBase + '/courseTableForStd.action'"
         },
         "body": [
           [
@@ -107,5 +107,8 @@
       },
       "mergeAdjacent": true
     }
-  ]
+  ],
+  "defs": {
+    "eamsBase": "let u = regexReplace(trim(baseUrl), '/+$', ''); let i = indexOf(u, '.action'); let v = i > 0 ? regexReplace(substring(u, 0, i), '/[^/]*$', '') : u; regexReplace(v, '/+$', '')"
+  }
 }

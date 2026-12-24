@@ -3,7 +3,7 @@
   "id": "qiangzhi",
   "name": "强智教务（智校园接口）",
   "description": "强智教务（智校园）适配：填写学号、密码和接口地址后，可同步课表、查询成绩、考试安排与空教室。",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "maintainer": "NexioSchedule",
   "category": "tool",
   "fields": [
@@ -41,7 +41,7 @@
     {
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl)",
+        "url": "qzApi",
         "body": [
           [
             "method",
@@ -70,7 +70,7 @@
     {
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl)",
+        "url": "qzApi",
         "headers": {
           "token": "str(token)"
         },
@@ -105,7 +105,7 @@
       "action": "同步课表",
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl)",
+        "url": "qzApi",
         "headers": {
           "token": "str(token)"
         },
@@ -152,7 +152,7 @@
       "action": "查询成绩",
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl)",
+        "url": "qzApi",
         "headers": {
           "token": "str(token)"
         },
@@ -208,7 +208,7 @@
       "action": "查询考试",
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl)",
+        "url": "qzApi",
         "headers": {
           "token": "str(token)"
         },
@@ -260,7 +260,7 @@
       "action": "查询空教室",
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl)",
+        "url": "qzApi",
         "headers": {
           "token": "str(token)"
         },
@@ -298,5 +298,8 @@
         }
       ]
     }
-  ]
+  ],
+  "defs": {
+    "qzApi": "regexReplace(trim(baseUrl), '/+$', '')"
+  }
 }

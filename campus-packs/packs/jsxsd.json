@@ -3,7 +3,7 @@
   "id": "jsxsd",
   "name": "旧强智教务（jsxsd）",
   "description": "旧版强智教务（jsxsd）适配：登录教务网页后复制 Cookie 填入，可同步学期课表。",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "maintainer": "NexioSchedule",
   "category": "tool",
   "fields": [
@@ -41,7 +41,8 @@
     }
   ],
   "defs": {
-    "termId": "let y = substring(today(), 0, 4); let yi = int(y); let m = int(substring(today(), 5, 7)); let base = m >= 8 ? y : str(yi - 1); let term = (m >= 8 || m == 1) ? '1' : '2'; len(trim(str(xnxqid))) > 0 ? trim(str(xnxqid)) : base + '-' + str(int(base) + 1) + '-' + term"
+    "termId": "let y = substring(today(), 0, 4); let yi = int(y); let m = int(substring(today(), 5, 7)); let base = m >= 8 ? y : str(yi - 1); let term = (m >= 8 || m == 1) ? '1' : '2'; len(trim(str(xnxqid))) > 0 ? trim(str(xnxqid)) : base + '-' + str(int(base) + 1) + '-' + term",
+    "jsBase": "let u = trim(baseUrl); let i = indexOf(u, '/jsxsd'); let v = i > 0 ? substring(u, 0, i + 6) : regexReplace(u, '/+$', '') + '/jsxsd'; v"
   },
   "capabilities": [
     {
@@ -51,11 +52,11 @@
       "action": "同步学期课表",
       "request": {
         "method": "POST",
-        "url": "trim(baseUrl) + '/xskb/xskb_list.do'",
+        "url": "jsBase + '/xskb/xskb_list.do'",
         "headers": {
           "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
-          "Referer": "trim(baseUrl) + '/framework/xsMainV_new.htmlx'"
+          "Referer": "jsBase + '/framework/xsMainV_new.htmlx'"
         },
         "body": [
           [

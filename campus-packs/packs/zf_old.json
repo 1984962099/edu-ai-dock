@@ -2,7 +2,7 @@
   "protocol_version": 2,
   "id": "zf_old",
   "name": "正方教务（旧版 asp.net）",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "maintainer": "NexioSchedule",
   "category": "tool",
   "description": "旧版正方教务适配：登录教务网页后复制 Cookie 并填写学号，可同步学期课表（默认当前学期）。",
@@ -39,7 +39,7 @@
     {
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl) + '/xs_main.aspx?xh=' + trim(username)",
+        "url": "zfOldBase + '/xs_main.aspx?xh=' + trim(username)",
         "headers": {
           "Cookie": "trim(cookie)"
         },
@@ -61,7 +61,7 @@
       "action": "同步课表",
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl) + '/xskbcx.aspx?xh=' + trim(username) + '&xm=' + xm + '&gnmkdm=N121603'",
+        "url": "zfOldBase + '/xskbcx.aspx?xh=' + trim(username) + '&xm=' + xm + '&gnmkdm=N121603'",
         "headers": {
           "Cookie": "trim(cookie)"
         },
@@ -85,5 +85,8 @@
         "weeks": "row['weeks']"
       }
     }
-  ]
+  ],
+  "defs": {
+    "zfOldBase": "let u = regexReplace(trim(baseUrl), '/+$', ''); let i = indexOf(u, '.aspx'); let v = i > 0 ? regexReplace(substring(u, 0, i), '/[^/]*$', '') : u; regexReplace(v, '/+$', '')"
+  }
 }

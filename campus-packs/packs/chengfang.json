@@ -3,7 +3,7 @@
   "id": "chengfang",
   "name": "乘方教务",
   "description": "乘方教务适配：登录教务网页后复制 Cookie 填入，可同步课表、查询成绩与考试安排。",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "maintainer": "NexioSchedule",
   "category": "tool",
   "fields": [
@@ -41,13 +41,14 @@
     }
   ],
   "defs": {
-    "termId": "len(trim(str(xnxqdm))) > 0 ? trim(str(xnxqdm)) : str(pageTerm)"
+    "termId": "len(trim(str(xnxqdm))) > 0 ? trim(str(xnxqdm)) : str(pageTerm)",
+    "cfBase": "let u = trim(baseUrl); let i = indexOf(u, '/new'); let v = i > 0 ? substring(u, 0, i) : regexReplace(u, '/+$', ''); v"
   },
   "prepare": [
     {
       "request": {
         "method": "GET",
-        "url": "trim(baseUrl) + '/new/student/xsgrkb/week.page'",
+        "url": "cfBase + '/new/student/xsgrkb/week.page'",
         "headers": {
           "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
@@ -73,12 +74,12 @@
       "action": "同步学期课表",
       "request": {
         "method": "POST",
-        "url": "trim(baseUrl) + '/new/student/xsgrkb/getCalendarWeekDatas'",
+        "url": "cfBase + '/new/student/xsgrkb/getCalendarWeekDatas'",
         "headers": {
           "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
-          "Referer": "trim(baseUrl) + '/new/student/xsgrkb/week.page'"
+          "Referer": "cfBase + '/new/student/xsgrkb/week.page'"
         },
         "body": [
           [
@@ -125,12 +126,12 @@
       "action": "查询成绩",
       "request": {
         "method": "POST",
-        "url": "trim(baseUrl) + '/new/student/xskccj/kccjDatas'",
+        "url": "cfBase + '/new/student/xskccj/kccjDatas'",
         "headers": {
           "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
-          "Referer": "trim(baseUrl) + '/new/student/xskccj/kccj.page'"
+          "Referer": "cfBase + '/new/student/xskccj/kccj.page'"
         },
         "body": [
           [
@@ -201,12 +202,12 @@
       "action": "查询考试安排",
       "request": {
         "method": "POST",
-        "url": "trim(baseUrl) + '/new/student/xsksrw/paginateXsksrw'",
+        "url": "cfBase + '/new/student/xsksrw/paginateXsksrw'",
         "headers": {
           "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
-          "Referer": "trim(baseUrl) + '/new/student/xsksrw/'"
+          "Referer": "cfBase + '/new/student/xsksrw/'"
         },
         "body": [
           [
