@@ -405,6 +405,10 @@ schools:
     name: "天津海运职业学院"
     initial: "T"
 
+  - id: "TJZHIC"
+    name: "天津理工大学中环信息学院"
+    initial: "T"
+
   - id: "TZC"
     name: "台州学院"
     initial: "T"
