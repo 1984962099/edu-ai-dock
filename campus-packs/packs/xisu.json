@@ -41,8 +41,10 @@
     "creditsRows": "let grids = htmlGrids(body);\nlet target = filter(grids, fn(g) {\n  let cells = g['cells'];\n  len(filter(cells, fn(c) { trim(c['text']) == '课程序号' })) > 0 && len(filter(cells, fn(c) { trim(c['text']) == '要求学分' })) > 0\n});\nlet cells = len(target) > 0 ? target[0]['cells'] : [];\nlet rows = len(target) > 0 ? target[0]['rows'] : [];\nlet headerHit = filter(cells, fn(c) { trim(c['text']) == '要求学分' });\nlet headerRow = len(headerHit) > 0 ? headerHit[0]['row'] : -1;\nlet headerCells = filter(cells, fn(c) { c['row'] == headerRow });\nlet colOf = fn(label) { let hit = filter(headerCells, fn(h) { trim(h['text']) == label }); len(hit) > 0 ? hit[0]['col'] : -1 };\nlet cSeq = colOf('序号');\nlet cName = colOf('课程名称');\nlet cReq = colOf('要求学分');\nlet cDone = colOf('实修学分');\nlet cellAt = fn(rc, col) { let hit = filter(rc, fn(c) { c['col'] == col }); len(hit) > 0 ? trim(hit[0]['text']) : '' };\nlet gapOf = fn(rc) {\n  let hits = filter(rc, fn(c) { c['col'] >= cReq && contains(c['text'], '缺') });\n  join(map(hits, fn(c) { trim(c['text']) }), ' ')\n};\nheaderRow < 0 ? [] : flatMap(filter(rows, fn(rc) {\n  let r = len(rc) > 0 ? rc[0]['row'] : -1;\n  let raw = cellAt(rc, cSeq >= 0 ? cSeq : 0);\n  let req = cellAt(rc, cReq);\n  let done = cellAt(rc, cDone);\n  let name = trim(regexReplace(raw, '^[一二三四五六七八九十百]+[\\\\s.、]*', ''));\n  r > headerRow && len(raw) > 0 && len(cellAt(rc, cName)) == 0 && len(req) > 0 && len(done) > 0 &&\n  !contains(name, '合计') && !contains(name, '总计') && !contains(name, '小计')\n}), fn(rc) {\n  let name = trim(regexReplace(cellAt(rc, cSeq >= 0 ? cSeq : 0), '^[一二三四五六七八九十百]+[\\\\s.、]*', ''));\n  [{\n    'title': name, 'required': cellAt(rc, cReq), 'group': '毕业学分要求',\n    'done': cellAt(rc, cDone), 'gap': gapOf(rc)\n  }]\n})",
     "casBase": "'https://login.xisu.edu.cn/cas'",
     "casLoginUrl": "casBase + '/login?service=' + urlEncode(eamsBase + '/sso/login.action?targetUrl=base64' + base64Encode(eamsBase + '/home.action'))",
-    "casPublicKeyDer": "regexReplace(regexReplace(regexReplace(trim(body), '-----BEGIN PUBLIC KEY-----', ''), '-----END PUBLIC KEY-----', ''), '\\s+', '')",
-    "semesterEntriesParsed": "map(regexAll(body, '\\\\{id:\\\\s*(\\\\d+)\\\\s*,\\\\s*schoolYear:\\\\s*\"([^\"]+)\"\\\\s*,\\\\s*name:\\\\s*\"([^\"]+)\"', 0), fn(m) { {'id': regexFirst(m, 'id:\\\\s*(\\\\d+)', 1), 'schoolYear': regexFirst(m, 'schoolYear:\\\\s*\"([^\"]+)\"', 1), 'name': regexFirst(m, 'name:\\\\s*\"([^\"]+)\"', 1)} })"
+    "casPublicKeyDer": "regexReplace(regexReplace(trim(body), '-----[^-]+-----', ''), '\\\\s+', '')",
+    "semesterEntriesParsed": "map(regexAll(body, '\\\\{id:\\\\s*(\\\\d+)\\\\s*,\\\\s*schoolYear:\\\\s*\"([^\"]+)\"\\\\s*,\\\\s*name:\\\\s*\"([^\"]+)\"', 0), fn(m) { {'id': regexFirst(m, 'id:\\\\s*(\\\\d+)', 1), 'schoolYear': regexFirst(m, 'schoolYear:\\\\s*\"([^\"]+)\"', 1), 'name': regexFirst(m, 'name:\\\\s*\"([^\"]+)\"', 1)} })",
+    "casExecutionTag": "regexFirst(body, '<input[^>]*name\\\\s*=\\\\s*[\"\\']execution[\"\\'][^>]*>', 0)",
+    "casExecution": "regexFirst(casExecutionTag, 'value\\\\s*=\\\\s*[\"\\']([^\"\\']+)[\"\\']', 1)"
   },
   "login": {
     "attempts": 1,
@@ -55,7 +57,7 @@
           "url": "casBase + '/jwt/publicKey'",
           "raw": true
         },
-        "check": "contains(body, 'BEGIN PUBLIC KEY')",
+        "check": "contains(body, 'PUBLIC KEY')",
         "outputs": [
           [
             "casPublicKey",
@@ -69,11 +71,11 @@
           "url": "casLoginUrl",
           "raw": true
         },
-        "check": "contains(body, 'name=\"execution\"') && contains(body, 'fm1Input')",
+        "check": "len(casExecutionTag) > 0",
         "outputs": [
           [
             "casExecution",
-            "regexFirst(body, 'name=\"execution\"\\s+value=\"([^\"]+)\"', 1)"
+            "casExecution"
           ]
         ]
       },
@@ -92,7 +94,7 @@
             ],
             [
               "password",
-              "'__RSA__' + rsaEncrypt(trim(password), casPublicKey)"
+              "'__RSA__' + rsaEncrypt(password, casPublicKey)"
             ],
             [
               "captcha",
@@ -142,9 +144,9 @@
       }
     ],
     "success": "contains(finalUrl, '/eams/home.action') && contains(body, '教务管理系统') && !contains(body, 'loginForm')",
-    "stop": "contains(body, 'Invalid credentials') || contains(body, '用户名或密码错误') || contains(body, '密码错误') || contains(body, 'This account has been locked') || contains(body, 'account has been locked') || contains(body, '账号已锁定') || contains(body, '账号锁定')",
-    "error": "统一身份认证登录失败：请核对学工号与密码，确认账号已激活且未被锁定；如学校要求图形验证码，请先在网页登录后再试",
-    "message": "let e = regexFirst(body, 'var errors = \\\\[\"([^\"]+)\"\\\\]', 1); contains(body, 'This account has been locked') || contains(body, 'account has been locked') || contains(e, 'locked') ? '账号已锁定，请稍后再试或联系学校信息化处' : (contains(e, 'Invalid credentials') ? '学工号或密码错误，请核对后重试' : e)"
+    "stop": "contains(body, 'Invalid credentials') || contains(body, '用户名或密码错误') || contains(body, '密码错误') || contains(body, 'This account has been locked') || contains(body, 'account has been locked') || contains(body, '账号已锁定') || contains(body, '账号锁定') || contains(body, 'Captcha required') || contains(body, '验证码错误')",
+    "error": "统一身份认证登录失败：请核对学工号与密码，确认账号已激活且未被锁定；如学校要求图形验证码，请稍后再试或联系学校信息化处（本包暂不支持图形验证码自动识别）",
+    "message": "let e = regexFirst(body, 'var errors = \\\\[\"([^\"]+)\"\\\\]', 1); contains(body, 'This account has been locked') || contains(body, 'account has been locked') || contains(e, 'locked') ? '账号已锁定，请稍后再试或联系学校信息化处' : (contains(e, 'Invalid credentials') ? '学工号或密码错误，请核对后重试' : (contains(e, 'captcha') || contains(e, 'Captcha') || contains(e, '验证码') ? '学校要求图形验证码，本包暂不支持自动识别，请稍后再试或联系学校信息化处' : e))"
   },
   "prepare": [
     {
@@ -263,7 +265,7 @@
       "totalWeeks": "let m = regexFirst(body, 'marshalTable\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*(\\d+)', 1); len(m) > 0 ? int(m) : 20",
       "term": "trim(str(termLabel)) != '' ? trim(str(termLabel)) : str(semesterId)",
       "maxSections": "let s = regexFirst(body, 'var\\s+unitCount\\s*=\\s*(\\d+)', 1); len(s) > 0 ? int(s) : 12",
-      "rows": "let blocks = filter(split(body, 'var teachers ='), fn(b) { contains(b, 'new TaskActivity') });\nlet settings = map(regexAll(body, 'table(\\\\d+)\\\\.marshalTable\\\\(\\\\s*(\\\\d+)\\\\s*,\\\\s*(\\\\d+)\\\\s*,\\\\s*(\\\\d+)\\\\s*\\\\)', 0), fn(m) {\n  { table: regexFirst(m, 'table(\\\\d+)', 1), from: int(regexFirst(m, '\\\\.marshalTable\\\\(\\\\s*(\\\\d+)', 1)), end: int(regexFirst(m, ',\\\\s*(\\\\d+)\\\\s*\\\\)', 1)) }\n});\nlet unitCount = int(regexFirst(body, 'var\\\\s+unitCount\\\\s*=\\\\s*(\\\\d+)', 1));\nlet argsPattern = 'actTeacherName\\\\.join\\\\([\\\\s\\\\S]*?\\\\)\\\\s*,\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"\\\\s*,\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"\\\\s*,\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"\\\\s*,\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"\\\\s*,\\\\s*\"([01]{1,54})\"';\nlet entries = flatMap(blocks, fn(block) {\n  let hits = regexAll(block, argsPattern, 0);\n  len(hits) > 0 ? (let name = trim(regexReplace(regexAll(block, argsPattern, 2)[0], '\\\\([^()]*\\\\)\\\\s*$', ''));\n    let roomId = trim(regexAll(block, argsPattern, 3)[0]);\n    let location = trim(regexAll(block, argsPattern, 4)[0]);\n    let bits = regexAll(block, argsPattern, 5)[0];\n    let teacherText = regexFirst(block, 'var\\\\s+actTeachers\\\\s*=\\\\s*(\\\\[[\\\\s\\\\S]*?\\\\]);', 1);\n    let teacher = join(regexAll(teacherText, '\"?name\"?\\\\s*:\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"', 1), '、');\n    let actCells = regexAll(block, 'index\\\\s*=\\\\s*(\\\\d+)\\\\s*\\\\*\\\\s*unitCount\\\\s*\\\\+\\\\s*(\\\\d+)\\\\s*;\\\\s*table(\\\\d+)\\\\.activities', 0);\n    flatMap(actCells, fn(ac) {\n      let day = int(regexFirst(ac, 'index\\\\s*=\\\\s*(\\\\d+)\\\\s*\\\\*', 1)) + 1;\n      let sec = int(regexFirst(ac, '\\\\+\\\\s*(\\\\d+)\\\\s*;', 1)) + 1;\n      let tid = regexFirst(ac, 'table(\\\\d+)\\\\.activities', 1);\n      let cfgs = filter(settings, fn(s) { str(s['table']) == str(tid) });\n      let cfg = len(cfgs) > 0 ? cfgs[0] : null;\n      let weeks = cfg == null ? [] : map(filter(range(1, int(cfg['end']) + 1), fn(w) { charAt(bits, int(cfg['from']) + w - 2) == '1' }), fn(w) { w });\n      day >= 1 && day <= 7 && sec >= 1 && sec <= int(unitCount) && len(weeks) > 0 ? [{\n        'name': name, 'teacher': teacher, 'room': location, 'day': day,\n        'sec': sec, 'weeks': weeks,\n        'cancel': roomId == '-1' || contains(location, '停课')\n      }] : []\n    })\n  ) : []\n});\nlet cancels = filter(entries, fn(e) { e['cancel'] });\nlet normal = filter(entries, fn(e) { !e['cancel'] });\nflatMap(normal, fn(e) {\n  let kept = filter(e['weeks'], fn(w) {\n    len(filter(cancels, fn(c) {\n      c['name'] == e['name'] && c['day'] == e['day'] && c['sec'] == e['sec'] && has(c['weeks'], w)\n    })) == 0\n  });\n  len(kept) > 0 ? [{\n    'name': e['name'], 'teacher': e['teacher'], 'room': e['room'], 'day': e['day'],\n    'startSection': e['sec'], 'endSection': e['sec'], 'weeks': kept\n  }] : []\n})",
+      "rows": "let blocks = filter(split(body, 'var teachers ='), fn(b) { contains(b, 'new TaskActivity') });\nlet settings = map(regexAll(body, 'table(\\\\d+)\\\\.marshalTable\\\\(\\\\s*(\\\\d+)\\\\s*,\\\\s*(\\\\d+)\\\\s*,\\\\s*(\\\\d+)\\\\s*\\\\)', 0), fn(m) {\n  { table: regexFirst(m, 'table(\\\\d+)', 1), from: int(regexFirst(m, '\\\\.marshalTable\\\\(\\\\s*(\\\\d+)', 1)), end: int(regexFirst(m, ',\\\\s*(\\\\d+)\\\\s*\\\\)', 1)) }\n});\nlet unitCount = int(regexFirst(body, 'var\\\\s+unitCount\\\\s*=\\\\s*(\\\\d+)', 1));\nlet argsPattern = 'actTeacherName\\\\.join\\\\([\\\\s\\\\S]*?\\\\)\\\\s*,\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"\\\\s*,\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"\\\\s*,\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"\\\\s*,\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"\\\\s*,\\\\s*\"([01]{1,54})\"';\nlet entries = flatMap(blocks, fn(block) {\n  let hits = regexAll(block, argsPattern, 0);\n  len(hits) > 0 ? (let cid = trim(regexAll(block, argsPattern, 1)[0]);\n    let name = trim(regexReplace(regexAll(block, argsPattern, 2)[0], '\\\\([^()]*\\\\)\\\\s*$', ''));\n    let roomId = trim(regexAll(block, argsPattern, 3)[0]);\n    let location = trim(regexAll(block, argsPattern, 4)[0]);\n    let bits = regexAll(block, argsPattern, 5)[0];\n    let teacherText = regexFirst(block, 'var\\\\s+actTeachers\\\\s*=\\\\s*(\\\\[[\\\\s\\\\S]*?\\\\]);', 1);\n    let teacher = join(regexAll(teacherText, '\"?name\"?\\\\s*:\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"', 1), '、');\n    let actCells = regexAll(block, 'index\\\\s*=\\\\s*(\\\\d+)\\\\s*\\\\*\\\\s*unitCount\\\\s*\\\\+\\\\s*(\\\\d+)\\\\s*;\\\\s*table(\\\\d+)\\\\.activities', 0);\n    flatMap(actCells, fn(ac) {\n      let day = int(regexFirst(ac, 'index\\\\s*=\\\\s*(\\\\d+)\\\\s*\\\\*', 1)) + 1;\n      let sec = int(regexFirst(ac, '\\\\+\\\\s*(\\\\d+)\\\\s*;', 1)) + 1;\n      let tid = regexFirst(ac, 'table(\\\\d+)\\\\.activities', 1);\n      let cfgs = filter(settings, fn(s) { str(s['table']) == str(tid) });\n      let cfg = len(cfgs) > 0 ? cfgs[0] : null;\n      let weeks = cfg == null ? [] : map(filter(range(1, int(cfg['end']) + 1), fn(w) { charAt(bits, int(cfg['from']) + w - 2) == '1' }), fn(w) { w });\n      day >= 1 && day <= 7 && sec >= 1 && sec <= int(unitCount) && len(weeks) > 0 ? [{\n        'cid': cid, 'name': name, 'teacher': teacher, 'room': location, 'day': day,\n        'sec': sec, 'weeks': weeks,\n        'cancel': roomId == '-1' || contains(location, '停课')\n      }] : []\n    })\n  ) : []\n});\nlet cancels = filter(entries, fn(e) { e['cancel'] });\nlet normal = filter(entries, fn(e) { !e['cancel'] });\nflatMap(normal, fn(e) {\n  let related = filter(cancels, fn(c) {\n    c['cid'] == e['cid'] && c['name'] == e['name'] && c['day'] == e['day'] && c['sec'] == e['sec']\n  });\n  let kept = len(related) == 0 ? e['weeks'] : filter(e['weeks'], fn(w) {\n    len(filter(related, fn(c) { has(c['weeks'], w) })) == 0\n  });\n  len(kept) > 0 ? [{\n    'name': e['name'], 'teacher': e['teacher'], 'room': e['room'], 'day': e['day'],\n    'startSection': e['sec'], 'endSection': e['sec'], 'weeks': kept\n  }] : []\n})",
       "row": {
         "name": "pick(row, ['name'])",
         "code": "''",
