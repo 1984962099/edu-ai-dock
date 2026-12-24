@@ -312,6 +312,29 @@
       "path": "packs/lyu.json"
     },
     {
+      "id": "lyu_webvpn",
+      "name": "临沂大学教务（新版 WebVPN）",
+      "description": "临沂大学新版 WebVPN 的 Cookie 模式功能包：先在浏览器通过师生登录和教务统一身份认证，再导入会话 Cookie；支持当前学期课表、成绩查询与当前学期考试安排。",
+      "version": "1.0.1",
+      "maintainer": "NexioSchedule",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/lyu_webvpn.json"
+    },
+    {
       "id": "xupt",
       "name": "西安邮电大学教务",
       "description": "西安邮电大学正方教务 V9：统一身份认证账号密码自动登录，自动推断当前学年学期，支持学期课表、全学期成绩查询与学分汇总、当前学期考试安排。",
