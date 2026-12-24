@@ -2,23 +2,23 @@
   "protocol_version": 2,
   "id": "jinzhi",
   "name": "金智新教务（neweas）",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "maintainer": "NexioSchedule",
   "category": "tool",
-  "description": "金智新教务（neweas）适配：登录教务网页后复制请求头中的 X-Token 填入，可同步课表、查询成绩与考试安排。",
+  "description": "金智新教务（neweas）通用适配：登录教务网页后复制请求头中的完整 X-Token 填入，自动读取当前学期并按校历同步课表，查询成绩与考试安排。",
   "fields": [
     {
       "key": "token",
       "kind": "secret",
       "required": true,
-      "label": "X-Token（登录后浏览器请求头中的 X-Token）",
+      "label": "X-Token",
       "group": "账号配置"
     },
     {
       "key": "baseUrl",
       "kind": "url",
       "required": true,
-      "label": "教务地址（如 https://neweas.example.edu.cn）",
+      "label": "教务地址",
       "group": "教务设置"
     },
     {

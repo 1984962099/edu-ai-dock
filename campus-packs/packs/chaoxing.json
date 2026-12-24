@@ -2,8 +2,8 @@
   "protocol_version": 2,
   "id": "chaoxing",
   "name": "超星智慧教务",
-  "description": "超星智慧教务适配：登录教务网页后复制 Cookie 填入，可同步课表、查询成绩与考试安排。",
-  "version": "1.0.2",
+  "description": "超星智慧教务通用适配：登录教务网页后复制完整 Cookie 填入，自动读取当前学年学期并按校历同步课表，查询成绩与考试安排。",
+  "version": "1.0.3",
   "maintainer": "NexioSchedule",
   "category": "tool",
   "fields": [
@@ -17,7 +17,7 @@
     },
     {
       "key": "xhid",
-      "label": "学生标识 xhid（留空默认学号）",
+      "label": "学生标识（留空用学号）",
       "kind": "text",
       "required": false,
       "default": "",
@@ -25,7 +25,7 @@
     },
     {
       "key": "cookie",
-      "label": "Cookie（登录后从浏览器复制）",
+      "label": "Cookie",
       "kind": "secret",
       "required": true,
       "default": "",
@@ -33,7 +33,7 @@
     },
     {
       "key": "baseUrl",
-      "label": "教务地址（含 /admin）",
+      "label": "教务地址",
       "kind": "url",
       "required": true,
       "default": "",
@@ -41,7 +41,7 @@
     },
     {
       "key": "xnxq",
-      "label": "学期（如 2025-2026-1，留空自动）",
+      "label": "学期（留空自动）",
       "kind": "text",
       "required": false,
       "default": "",

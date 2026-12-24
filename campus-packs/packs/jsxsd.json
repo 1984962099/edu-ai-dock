@@ -2,14 +2,14 @@
   "protocol_version": 2,
   "id": "jsxsd",
   "name": "旧强智教务（jsxsd）",
-  "description": "旧版强智教务（jsxsd）适配：登录教务网页后复制 Cookie 填入，可同步学期课表。",
-  "version": "1.1.2",
+  "description": "旧版强智教务（jsxsd）通用适配：登录教务网页后复制完整 Cookie 填入，学期留空时按当前日期自动推断，同步学期课表。",
+  "version": "1.1.3",
   "maintainer": "NexioSchedule",
   "category": "tool",
   "fields": [
     {
       "key": "cookie",
-      "label": "Cookie（登录后从浏览器复制）",
+      "label": "Cookie",
       "kind": "secret",
       "required": true,
       "default": "",
@@ -17,7 +17,7 @@
     },
     {
       "key": "baseUrl",
-      "label": "教务地址（含 /jsxsd）",
+      "label": "教务地址",
       "kind": "url",
       "required": true,
       "default": "",
@@ -25,7 +25,7 @@
     },
     {
       "key": "xnxqid",
-      "label": "学期（如 2025-2026-1，留空自动）",
+      "label": "学期（留空自动）",
       "kind": "text",
       "required": false,
       "default": "",
