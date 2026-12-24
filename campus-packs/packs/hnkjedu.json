@@ -3,13 +3,13 @@
   "id": "hnkjedu",
   "name": "海南科技职业大学",
   "description": "青果教务：在内嵌网页登录并导入 Cookie，按校历同步整学期课表，查询入学以来的主修成绩。",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "maintainer": "hi-mitya",
   "category": "school",
   "fields": [
     {
       "key": "cookie",
-      "label": "教务 Cookie（前往获取，登录后导入）",
+      "label": "教务 Cookie",
       "kind": "secret",
       "required": true,
       "group": "账号配置"
@@ -25,6 +25,8 @@
   ],
   "defs": {
     "root": "'https://jwxt.hnkjedu.cn'",
+    "sessionHeader": "let c = trim(cookie); len(regexFirst(c, '^[A-Fa-f0-9]{32}$', 0)) == 32 ? 'JSESSIONID=' + c : c",
+    "homePage": "root + '/frame/homes.action'",
     "termOverride": "''",
     "target": "let y = int(substring(today(),0,4)); let m = int(substring(today(),5,7)); termOverride != '' ? termOverride : str(m >= 8 ? y : y - 1) + (m >= 3 && m <= 7 ? '-1' : '-0')",
     "year": "substring(target,0,4)",
@@ -39,14 +41,16 @@
       "request": {
         "method": "GET",
         "url": "root + '/student/xkjg.wdkb.jsp?menucode=S20301'",
+        "acceptHttpError": true,
         "headers": {
-          "Cookie": "trim(cookie)"
+          "Cookie": "sessionHeader",
+          "Referer": "homePage"
         },
         "charset": "gbk",
         "raw": true
       },
       "check": "hidden(body, 'xh') != ''",
-      "error": "未能读取教务页面，请重新登录并导入 Cookie",
+      "error": "未能读取个人课表，请点「前往获取」，登录到教务首页后再导入 Cookie",
       "outputs": [
         [
           "studentId",
@@ -59,7 +63,8 @@
         "method": "POST",
         "url": "root + '/public/SchoolCalendar.show.jsp'",
         "headers": {
-          "Cookie": "trim(cookie)"
+          "Cookie": "sessionHeader",
+          "Referer": "root + '/public/SchoolCalendar.jsp'"
         },
         "charset": "gbk",
         "raw": true,
@@ -93,7 +98,8 @@
         "method": "GET",
         "url": "root + '/wsxk/xkjg.ckdgxsxdkchj_data10319.jsp?params=' + urlEncode(base64Encode('xn=' + year + '&xq=' + half + '&xh=' + studentId))",
         "headers": {
-          "Cookie": "trim(cookie)"
+          "Cookie": "sessionHeader",
+          "Referer": "root + '/student/xkjg.wdkb.jsp?menucode=S20301'"
         },
         "charset": "gbk",
         "raw": true
@@ -127,14 +133,16 @@
           "request": {
             "method": "GET",
             "url": "root + '/student/xscj.stuckcj.jsp?menucode=S40303'",
+            "acceptHttpError": true,
             "headers": {
-              "Cookie": "trim(cookie)"
+              "Cookie": "sessionHeader",
+              "Referer": "homePage"
             },
             "charset": "gbk",
             "raw": true
           },
           "check": "hidden(body,'rxnj') != ''",
-          "error": "未能读取教务页面，请重新登录并导入 Cookie",
+          "error": "未能读取成绩查询页，请重新登录并导入 Cookie",
           "outputs": [
             [
               "entryYear",
@@ -150,8 +158,10 @@
       "request": {
         "method": "POST",
         "url": "root + '/student/xscj.stuckcj_data.jsp'",
+        "acceptHttpError": true,
         "headers": {
-          "Cookie": "trim(cookie)"
+          "Cookie": "sessionHeader",
+          "Referer": "root + '/student/xscj.stuckcj.jsp?menucode=S40303'"
         },
         "charset": "gbk",
         "raw": true,
