@@ -39,8 +39,10 @@
     const labels = semesters.map((term) => term.nameZh || term.name || term.startDate);
     const selected = await bp.showSingleSelection('选择要导入的学期', JSON.stringify(labels), defaultIndex);
     if (selected == null || selected === -1) return null;
-    if (!Number.isInteger(selected) || !semesters[selected]) throw new Error('学期选择无效');
-    return semesters[selected];
+    const index = typeof selected === 'number' ? selected
+      : (typeof selected === 'string' && selected.trim() !== '' ? Number(selected) : NaN);
+    if (!Number.isInteger(index) || !semesters[index]) throw new Error('学期选择无效');
+    return semesters[index];
   }
 
   function dateKey(year, month, day) {
@@ -48,7 +50,7 @@
   }
 
   function formatTime(value) {
-    const match = trim(value).match(/^([01]?\d|2[0-3]):?([0-5]\d)$/);
+    const match = trim(value).match(/^([01]?\d|2[0-3]):?([0-5]\d)(?::[0-5]\d)?$/);
     return match ? match[1].padStart(2, '0') + ':' + match[2] : '';
   }
 
@@ -166,8 +168,11 @@
     toast(failed.length
       ? '已导入 ' + courses.length + ' 条课程，未能保存' + failed.join('、')
       : '已导入 ' + courses.length + ' 条课程');
-    bridge.notifyTaskCompletion();
   } catch (error) {
     toast('导入失败：' + error.message);
+  } finally {
+    try {
+      bridge?.notifyTaskCompletion?.();
+    } catch (_) {}
   }
 })();

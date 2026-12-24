@@ -1,6 +1,6 @@
 {
   "protocol_version": 1,
-  "version_id": "2026-12-23T06:29:18Z",
+  "version_id": "2026-12-24T02:00:31Z",
   "schools": [
     {
       "id": "AHCME",
@@ -1617,6 +1617,22 @@
           "import_url": "https://hycas.tjmc.edu.cn/cas/login?service=https%3A%2F%2Fhymh.tjmc.edu.cn%2F",
           "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
           "maintainer": "Nexio课程表"
+        }
+      ]
+    },
+    {
+      "id": "TJZHIC",
+      "name": "天津理工大学中环信息学院",
+      "initial": "T",
+      "adapters": [
+        {
+          "adapter_id": "TJZHIC_01",
+          "adapter_name": "天津理工大学中环信息学院",
+          "category": 2,
+          "asset_js_path": "resources/TJZHIC/tjzhic.js",
+          "import_url": "https://eams.tjzhic.edu.cn/student/home",
+          "description": "登录教务系统后点击导入，可读取所选学期的课表、开学日期、教学周数和节次作息。",
+          "maintainer": "huoxk"
         }
       ]
     },
