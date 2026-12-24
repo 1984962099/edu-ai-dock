@@ -50,7 +50,9 @@
     "inferredTermId": "str(academicYear) + '-' + str(academicYear + 1) + '-' + str(termSeason) + '-1'",
     "termId": "inferredTermId",
     "fallbackTerms": "let y = academicYear; let s = termSeason; let t = fn(a, b) { str(a) + '-' + str(a + 1) + '-' + str(b) + '-1' }; s == 1 ? [{'termId': t(y - 1, 2)}, {'termId': t(y, 2)}, {'termId': t(y - 1, 1)}] : [{'termId': t(y, 1)}, {'termId': t(y + 1, 1)}, {'termId': t(y - 1, 2)}, {'termId': t(y - 1, 1)}]",
-    "totalWeeks": "let w = flatMap(body['rows'], fn(r) { weekRanges(str(r['Zcsm'])) }); let n = len(filter(range(1, 31), fn(k) { len(filter(w, fn(x) { x >= k })) > 0 })); n > 0 ? n : 20"
+    "numOrZero": "fn(v) { let t = trim(str(v)); let p = indexOf(t, '.'); let u = p >= 0 ? substring(t, 0, p) : t; len(regexFirst(u, '^[0-9]+$', 0)) > 0 ? int(u) : 0 }",
+    "validRows": "let rs = body['rows']; rs == null ? [] : filter(rs, fn(r) { r != null && len(trim(str(r['Kcm']))) > 0 && numOrZero(r['Skxq']) > 0 && numOrZero(r['Skjc']) > 0 })",
+    "totalWeeks": "let w = flatMap(validRows, fn(r) { weekRanges(str(r['Zcsm'])) }); let n = len(filter(range(1, 31), fn(k) { len(filter(w, fn(x) { x >= k })) > 0 })); n > 0 ? n : 20"
   },
   "login": {
     "attempts": 1,
@@ -110,7 +112,7 @@
       {
         "request": {
           "method": "POST",
-          "url": "contains(casAction, 'http') ? casAction : casHost + casAction",
+          "url": "len(regexFirst(casAction, '^https?://', 0)) > 0 ? casAction : casHost + casAction",
           "contentType": "application/x-www-form-urlencoded",
           "manualRedirect": true,
           "acceptHttpError": true,
@@ -261,16 +263,16 @@
       "term": "termId",
       "maxSections": "11",
       "startDate": "startDate",
-      "rows": "filter(body['rows'], fn(r) { len(trim(str(r['Kcm']))) > 0 && len(trim(str(r['Skxq']))) > 0 && len(trim(str(r['Skjc']))) > 0 })",
+      "rows": "validRows",
       "row": {
         "name": "trim(str(row['Kcm']))",
         "code": "trim(str(row['Kch']))",
         "group": "trim(str(row['Kxh']))",
         "teacher": "trim(str(row['Jsm']))",
         "room": "trim(str(row['Dd']))",
-        "sections": "let s = int(row['Skjc']); let n = int(row['Cxjc']); s > 0 && n > 0 ? [s, s + n - 1] : null",
+        "sections": "let s = numOrZero(row['Skjc']); let n = numOrZero(row['Cxjc']); s > 0 && n > 0 ? [s, s + n - 1] : null",
         "note": "trim(str(row['Lx'])) == 'SY' ? '实验课' : ''",
-        "day": "int(row['Skxq'])",
+        "day": "numOrZero(row['Skxq'])",
         "weeks": "weekRanges(str(row['Zcsm']))"
       },
       "fallback": {
