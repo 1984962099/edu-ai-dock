@@ -961,6 +961,25 @@
         }
       ],
       "path": "packs/tyut.json"
+    },
+    {
+      "id": "gxnrvtc",
+      "name": "广西自然资源职业技术学院教务",
+      "description": "广西自然资源职业技术学院统一身份认证 + 正方教务 V9：学号密码自动登录，自动推断当前学年学期并按校历同步学期课表，支持全学期成绩查询。",
+      "version": "1.0.0",
+      "maintainer": "NexioSchedule",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        }
+      ],
+      "path": "packs/gxnrvtc.json"
     }
   ]
 }
